@@ -20,9 +20,9 @@ A dual-purpose PowerShell repository: an **educational reference** for learning 
 
 ---
 
-[![📚 Learn](https://img.shields.io/badge/📚-Learn-5C4EE5?style=for-the-badge)](#-learn----recommended-reading-order)
-[![🛠️ Scripts](https://img.shields.io/badge/🛠️-Scripts-1e7f4e?style=for-the-badge)](#-scripts----quick-reference)
-[![🗺️ Structure](https://img.shields.io/badge/🗺️-Structure-d97706?style=for-the-badge)](#-repository-structure)
+[![📚 Learn](https://img.shields.io/badge/📚-Learn-5C4EE5?style=for-the-badge)](#learn----recommended-reading-order)
+[![🛠️ Scripts](https://img.shields.io/badge/🛠️-Scripts-1e7f4e?style=for-the-badge)](#scripts----quick-reference)
+[![🗺️ Structure](https://img.shields.io/badge/🗺️-Structure-d97706?style=for-the-badge)](#repository-structure)
 [![⚡ Quick Start](https://img.shields.io/badge/⚡-Quick_Start-e11d48?style=for-the-badge)](#-quick-start)
 [![📜 Attribution](https://img.shields.io/badge/📜-Attribution-6b7280?style=for-the-badge)](#-attribution)
 
@@ -42,7 +42,7 @@ A dual-purpose PowerShell repository: an **educational reference** for learning 
 | Wing | Purpose | License |
 |------|---------|---------|
 | 📚 `Learn/` | Annotated PowerShell deep-dive (5 modules, 7 files) | CC BY-SA 3.0 |
-| 🛠️ `Scripts/` | Practical utility scripts across 6 categories | Original work by Quadstronaut |
+| 🛠️ `Scripts/` | Practical utility scripts across 8 categories | Original work by Quadstronaut |
 
 <details>
 <summary><strong>📦 Scripts inventory at a glance</strong></summary>
@@ -216,7 +216,7 @@ The `Learn/` files are annotated transcriptions of the [LearnXInYMinutes PowerSh
 
 | Script | What it does | Admin required |
 |--------|-------------|----------------|
-| `Import-ChocolateyPackages.ps1` | Scans `Program Files` for executables that have matching Chocolatey packages; installs Chocolatey if missing, pins found packages, then runs `choco upgrade` on them. Known issues: Chocolatey skips pinned packages, and `Find-Package` needs a `chocolatey` provider that a default install may not have | Yes |
+| `Import-ChocolateyPackages.ps1` | Scans `Program Files` for executables that have matching Chocolatey packages; installs Chocolatey if missing, tries to pin the matches, then runs `choco upgrade` on them. **Warning: this installs software, without asking.** A match that Chocolatey does not already manage cannot be pinned, so `choco upgrade` installs it. Matching is by `.exe` file name, so it can be an unrelated program. Matches Chocolatey already manages are pinned, so they are not upgraded. Also, `Find-Package` needs a `chocolatey` provider that a default install may not have | Yes |
 | `Update-PythonInstallation.ps1` | Detects installed Python versions via Chocolatey or registry; upgrades to latest, removes older versions, upgrades pip, optionally deletes virtualenvwrapper-style venvs (`~\Envs`). Known issue: its `choco list -lo` call fails on Chocolatey 2.x | Yes |
 | `Invoke-ScoopBrowser.ps1` | Interactive Scoop package browser — shows info for each package and installs selected ones as background jobs | No |
 
