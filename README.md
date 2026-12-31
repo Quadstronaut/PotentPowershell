@@ -11,7 +11,7 @@ A dual-purpose PowerShell repository: an **educational reference** for learning 
 
 ---
 
-[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-blue?logo=powershell&logoColor=white)](https://learn.microsoft.com/en-us/powershell/)
+[![PowerShell](https://img.shields.io/badge/PowerShell-7-blue?logo=powershell&logoColor=white)](https://learn.microsoft.com/en-us/powershell/)
 [![Windows](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![License](https://img.shields.io/github/license/Quadstronaut/PotentPowershell?logo=creativecommons&logoColor=white)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/Quadstronaut/PotentPowershell?logo=git&logoColor=white)](https://github.com/Quadstronaut/PotentPowershell/commits/master)
@@ -20,13 +20,18 @@ A dual-purpose PowerShell repository: an **educational reference** for learning 
 
 ---
 
-[![📚 Learn](https://img.shields.io/badge/📚-Learn-5C4EE5?style=for-the-badge)](#-learn----recommended-reading-order)
-[![🛠️ Scripts](https://img.shields.io/badge/🛠️-Scripts-1e7f4e?style=for-the-badge)](#-scripts----quick-reference)
-[![🗺️ Structure](https://img.shields.io/badge/🗺️-Structure-d97706?style=for-the-badge)](#-repository-structure)
+[![📚 Learn](https://img.shields.io/badge/📚-Learn-5C4EE5?style=for-the-badge)](#learn----recommended-reading-order)
+[![🛠️ Scripts](https://img.shields.io/badge/🛠️-Scripts-1e7f4e?style=for-the-badge)](#scripts----quick-reference)
+[![🗺️ Structure](https://img.shields.io/badge/🗺️-Structure-d97706?style=for-the-badge)](#repository-structure)
 [![⚡ Quick Start](https://img.shields.io/badge/⚡-Quick_Start-e11d48?style=for-the-badge)](#-quick-start)
 [![📜 Attribution](https://img.shields.io/badge/📜-Attribution-6b7280?style=for-the-badge)](#-attribution)
 
 </div>
+
+> [!NOTE]
+> **Maintenance:** not actively developed. The last script change was in March 2026.
+> Use PowerShell 7 (`pwsh`): Windows PowerShell 5.1 cannot parse `Sync-Directories.ps1`,
+> `Learn/01-Basics/01-datatypes-and-operators.ps1` or `Learn/01-Basics/03-control-flow.ps1`.
 
 ---
 
@@ -37,7 +42,7 @@ A dual-purpose PowerShell repository: an **educational reference** for learning 
 | Wing | Purpose | License |
 |------|---------|---------|
 | 📚 `Learn/` | Annotated PowerShell deep-dive (5 modules, 7 files) | CC BY-SA 3.0 |
-| 🛠️ `Scripts/` | Practical utility scripts across 6 categories | Original work by Quadstronaut |
+| 🛠️ `Scripts/` | Practical utility scripts across 8 categories | Original work by Quadstronaut |
 
 <details>
 <summary><strong>📦 Scripts inventory at a glance</strong></summary>
@@ -197,13 +202,13 @@ The `Learn/` files are annotated transcriptions of the [LearnXInYMinutes PowerSh
 
 | Script | What it does | Admin required |
 |--------|-------------|----------------|
-| `Invoke-SystemUpgrade.ps1` | Installs Chocolatey if missing, runs SFC + DISM in background, upgrades all Chocolatey packages, upgrades pip, installs Windows Updates (no forced reboot) | Yes |
+| `Invoke-SystemUpgrade.ps1` | Installs Chocolatey if missing, runs SFC + DISM in background, upgrades all Chocolatey packages, upgrades pip, then tries to install Windows Updates (no forced reboot). Known issues: the package inventory step fails on Chocolatey 2.x, and the script does not download updates before installing them | Yes |
 | `Invoke-DiskCheck.ps1` | Runs `chkdsk C: /f /r` (auto-elevates; on a live C: drive, check is scheduled for next reboot) | Auto-elevates |
-| `Get-ErrorReport.ps1` | Application/System event log error summary. Parameters: `-DaysBack` (default 7), `-ErrorThreshold` (default 10) | Recommended |
-| `Invoke-SfcDism.ps1` | **Reference script** — documents every SFC and DISM repair command with annotations. Not meant to be run top-to-bottom; copy individual commands as needed. | Yes (per command) |
+| `Get-ErrorReport.ps1` | Application/System event log error summary. Parameters: `-DaysBack` (default 7), `-ErrorThreshold` (default 10). Known issue: it groups by a property the events do not have, so all errors land in one unnamed group | Recommended |
+| `Invoke-SfcDism.ps1` | **Reference script** — documents every SFC and DISM repair command with annotations. **Do not run the file**: running it executes every command, including the irreversible `/resetbase`. Copy individual commands. | Yes (per command) |
 
 > [!TIP]
-> `Invoke-SystemUpgrade.ps1` is the one-stop power-punch: Chocolatey + SFC + DISM + pip + Windows Updates, all in one pristine pass.
+> `Invoke-SystemUpgrade.ps1` is the one-stop run: Chocolatey + SFC + DISM + pip + Windows Updates (see its known issues above).
 
 ### 📦 Package Managers
 
@@ -211,8 +216,8 @@ The `Learn/` files are annotated transcriptions of the [LearnXInYMinutes PowerSh
 
 | Script | What it does | Admin required |
 |--------|-------------|----------------|
-| `Import-ChocolateyPackages.ps1` | Scans `Program Files` for executables that have matching Chocolatey packages; installs Chocolatey if missing, pins found packages, then upgrades them | Yes |
-| `Update-PythonInstallation.ps1` | Detects installed Python versions via Chocolatey or registry; upgrades to latest, removes older versions, upgrades pip, optionally deletes virtualenvwrapper-style venvs (`~\Envs`) | Yes |
+| `Import-ChocolateyPackages.ps1` | Scans `Program Files` for executables that have matching Chocolatey packages; installs Chocolatey if missing, tries to pin the matches, then runs `choco upgrade` on them. **Warning: this installs software, without asking.** A match that Chocolatey does not already manage cannot be pinned, so `choco upgrade` installs it. Matching is by `.exe` file name, so it can be an unrelated program. Matches Chocolatey already manages are pinned, so they are not upgraded. Also, `Find-Package` needs a `chocolatey` provider that a default install may not have | Yes |
+| `Update-PythonInstallation.ps1` | Detects installed Python versions via Chocolatey or registry; upgrades to latest, removes older versions, upgrades pip, optionally deletes virtualenvwrapper-style venvs (`~\Envs`). Known issue: its `choco list -lo` call fails on Chocolatey 2.x | Yes |
 | `Invoke-ScoopBrowser.ps1` | Interactive Scoop package browser — shows info for each package and installs selected ones as background jobs | No |
 
 ### 🔒 Safe Mode
@@ -238,7 +243,7 @@ The `Learn/` files are annotated transcriptions of the [LearnXInYMinutes PowerSh
 | `Remove-Silverlight.ps1` | Silently uninstalls Silverlight, removes registry entries, deletes remaining files from disk and AppData. Safe no-op if Silverlight is not installed. | Recommended |
 | `Get-ScreenGeometry.ps1` | Reports full bounds and working area (excluding taskbar) for all connected monitors | No |
 | `Sync-Directories.ps1` | Robocopy-based directory sync (`/E /XC /NP /ETA /MT:64`). Parameters: `-Source`, `-Destination` (both mandatory) | No |
-| `Start-MSRewards.ps1` | Opens Edge to the MS Edge Search Clicker page and closes it after a configurable wait. Parameter: `-WaitSeconds` (default 120). Hardcodes Edge path; exits with a warning if Edge is not found there. | No |
+| `Start-MSRewards.ps1` | Opens Edge to the MS Edge Search Clicker page and after a configurable wait closes **all** Edge windows. Parameter: `-WaitSeconds` (default 120). Hardcodes Edge path; exits with a warning if Edge is not found there. | No |
 
 > [!NOTE]
 > `Set-AdminAutoElevate.ps1` sets execution policy to `Unrestricted`, which is broader than `RemoteSigned`. Understand the tradeoff before running.
@@ -250,7 +255,7 @@ The `Learn/` files are annotated transcriptions of the [LearnXInYMinutes PowerSh
 | Script | What it does | Admin required |
 |--------|-------------|----------------|
 | `Invoke-AwsConfigure.ps1` | Interactive AWS CLI setup: checks for saved credentials, offers to reuse them, installs/upgrades `awscli` + `awstools.powershell` via Chocolatey, prompts for region selection, validates with `aws s3 ls` | Yes (for Chocolatey) |
-| `New-AwsAccount.ps1` | Guided AWS account hardening walkthrough: IAM user/group/policy, billing budget + SNS alerts, CloudTrail, admin account, SSO. **Note:** several steps are stubs (VPC/EC2 deferred to Terraform); some cmdlets (`Enable-IAMMFA`, `Test-IAMMFA`, `AWSPowerShellSSO`) may not exist in all AWS.Tools versions — verify module availability before running. | No (uses AWS APIs) |
+| `New-AwsAccount.ps1` | Guided AWS account hardening walkthrough: IAM user/group/policy, billing budget + SNS alerts, CloudTrail, admin account, SSO. **Note:** several steps are stubs (VPC/EC2 deferred to Terraform); some cmdlets (`Attach-IAMPolicyToGroup`, `Enable-IAMMFA`, `Test-IAMMFA`, `AWSPowerShellSSO`) may not exist in your AWS.Tools version — verify before running. It prints any saved secret access key to the screen. | No (uses AWS APIs) |
 
 > [!IMPORTANT]
 > `New-AwsAccount.ps1` includes stubs — VPC/EC2 steps are deferred to Terraform. Verify that `Enable-IAMMFA`, `Test-IAMMFA`, and `AWSPowerShellSSO` exist in your installed AWS.Tools version before running.
@@ -296,7 +301,7 @@ The `Learn/` files are annotated transcriptions of the [LearnXInYMinutes PowerSh
 <a id="quick-start"></a>
 
 ```powershell
-# Run any script directly (some require admin)
+# Run a script (some require admin; read it first. Do not run Invoke-SfcDism.ps1)
 .\Scripts\Windows\Maintenance\Invoke-SystemUpgrade.ps1
 
 # Get help for any script
